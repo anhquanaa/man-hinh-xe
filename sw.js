@@ -1,5 +1,5 @@
-const SHELL = 'shell-v2', TILES = 'tiles-v1', MAX_TILES = 3000;
-const FILES = ['./', 'index.html', 'app.css', 'app.js', 'nav.js', 'manifest.json', 'vendor/leaflet.js', 'vendor/leaflet.css', 'keepawake.mp4', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const SHELL = 'shell-v3', TILES = 'tiles-v1', MAX_TILES = 3000;
+const FILES = ['./', 'index.html', 'app.css', 'app.js', 'nav.js', 'data.js', 'manifest.json', 'vendor/leaflet.js', 'vendor/leaflet.css', 'keepawake.mp4', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

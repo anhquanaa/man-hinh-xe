@@ -53,9 +53,12 @@
       <button id="bZin" aria-label="Phóng to">+</button>
       <button id="bZout" aria-label="Thu nhỏ">−</button>
     </div>
-    <div id="navTop" hidden>
-      <div id="navArrow"></div>
-      <div><b id="navDist"></b><span id="navText"></span></div>
+    <div id="tl">
+      <div id="navTop" hidden>
+        <div id="navArrow"></div>
+        <div><b id="navDist"></b><span id="navText"></span></div>
+      </div>
+      <div id="alerts"></div>
     </div>
     <div id="navBottom" hidden>
       <a id="navG" href="#" target="_blank" rel="noopener">G.Maps</a>
@@ -82,7 +85,9 @@
 <div id="limitSheet" class="sheet">
   <div class="card">
     <h2>Giới hạn tốc độ</h2>
-    <p class="note">Vượt mức này, số tốc độ chuyển đỏ và máy kêu bíp.</p>
+    <label class="row"><input type="checkbox" id="autoLimit" checked> Tự động theo con đường đang chạy</label>
+    <p class="note" id="limitSrc"></p>
+    <p class="note">Chọn một mức bên dưới để tự đặt (sẽ tắt chế độ tự động). Vượt mức, số tốc độ chuyển đỏ và máy kêu bíp. Số có dấu ≈ là ước tính theo loại đường, hãy luôn ưu tiên biển báo thật.</p>
     <div id="limitGrid" class="grid"></div>
     <label class="row"><input type="checkbox" id="beepOn" checked> Kêu bíp khi quá tốc độ</label>
     <button class="big ghost" data-close>Xong</button>
@@ -139,6 +144,14 @@
     <label class="row">Quay video tối đa (phút) <input type="number" id="optRecMax" value="5" min="1" max="30" step="1"></label>
     <p class="note">Video được giữ trong bộ nhớ nên đừng để quá dài. Hết giờ, app tự dừng và hỏi bạn lưu.</p>
     <button id="bReset" class="big ghost">Đặt lại chuyến đi</button>
+    <h3>Dữ liệu đường</h3>
+    <label class="row"><input type="checkbox" id="optCamWarn" checked> Báo trước camera tốc độ</label>
+    <label class="row"><input type="checkbox" id="optSigns" checked> Hiện biển báo phía trước</label>
+    <p class="note">Miễn phí từ OpenStreetMap, không cần đăng ký. Dữ liệu ở Việt Nam còn thiếu; điền key bên dưới (không bắt buộc) để có thêm dữ liệu. Key chỉ lưu trên máy này, không nằm trong code công khai.</p>
+    <label class="keyrow">TomTom key <small>giới hạn tốc độ đầy đủ hơn · developer.tomtom.com</small><input id="keyTomTom" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Dán key vào đây"></label>
+    <label class="keyrow">Mapillary token <small>biển báo nhận diện từ ảnh đường phố · mapillary.com/developer</small><input id="keyMapillary" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="MLY|…"></label>
+    <label class="keyrow">Goong key <small>tìm địa chỉ Việt Nam tốt hơn · account.goong.io</small><input id="keyGoong" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Dán key vào đây"></label>
+    <p class="note" id="dataState"></p>
     <h3>Để màn hình luôn sáng</h3>
     <p class="note" id="wakeState">App đã yêu cầu giữ màn hình sáng. Chắc chắn nhất là vào Cài đặt → Màn hình & Độ sáng → Tự động khóa → <b>Không bao giờ</b> trên máy phụ.</p>
     <button class="big ghost" data-close>Đóng</button>
@@ -163,5 +176,6 @@
 <script src="vendor/leaflet.js"></script>
 <script src="app.js"></script>
 <script src="nav.js"></script>
+<script src="data.js"></script>
 </body>
 </html>

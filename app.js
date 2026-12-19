@@ -7,7 +7,7 @@ const store = {
 };
 
 /* ---------- settings ---------- */
-const S = Object.assign({ limit: 80, beep: true, dark: true, autoZoom: true, cal: 0, recMax: 5, north: false }, store.get('settings', {}));
+const S = Object.assign({ limit: 80, beep: true, dark: true, autoZoom: true, cal: 0, recMax: 5, north: false, autoLimit: true, camWarn: true, signs: true, keyTomTom: '', keyMapillary: '', keyGoong: '' }, store.get('settings', {}));
 const saveS = () => store.set('settings', S);
 
 /* ---------- toast & sheets ---------- */
@@ -164,11 +164,18 @@ function startGPS() {
 /* ---------- render ---------- */
 function fmtDur(s) { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h + ':' + String(m).padStart(2, '0'); }
 let over = false;
+// limit from road data (set by data.js): { value, est, src } or null
+let autoLim = null;
+const effLimit = () => (S.autoLimit && autoLim) ? autoLim.value : S.limit;
+function setAutoLimit(v) {
+  const same = (!v && !autoLim) || (v && autoLim && v.value === autoLim.value && v.est === autoLim.est);
+  autoLim = v; if (!same) { drawLimits(); render(); }
+}
 function render() {
   const sp = Math.round(speedKmh);
   $('speed').textContent = haveFix ? sp : '--';
   $('speed').classList.toggle('three', sp >= 100);
-  over = haveFix && sp > S.limit;
+  over = haveFix && sp > effLimit();
   document.body.classList.toggle('over', over);
   renderTrip();
 }
@@ -200,14 +207,21 @@ setInterval(() => { if (over && !wasOver) beep(); wasOver = over; }, 500);
 
 const LIMITS = [30, 40, 50, 60, 70, 80, 90, 100, 110, 120];
 function drawLimits() {
-  $('limitVal').textContent = S.limit;
+  const useAuto = S.autoLimit && autoLim;
+  $('limitVal').textContent = (useAuto && autoLim.est ? '≈' : '') + effLimit();
+  $('limit').classList.toggle('est', !!(useAuto && autoLim.est));
+  $('limitSrc').textContent = !S.autoLimit ? 'Đang dùng mức bạn chọn: ' + S.limit + ' km/h.'
+    : useAuto ? 'Đang tự lấy theo đường: ' + autoLim.value + ' km/h (' + autoLim.src + ').'
+    : 'Chưa có dữ liệu con đường này, tạm dùng ' + S.limit + ' km/h.';
+  $('autoLimit').checked = S.autoLimit;
   const g = $('limitGrid'); g.textContent = '';
   LIMITS.forEach(n => {
     const b = document.createElement('button'); b.textContent = n; b.className = n === S.limit ? 'sel' : '';
-    b.addEventListener('click', () => { S.limit = n; saveS(); drawLimits(); render(); });
+    b.addEventListener('click', () => { S.limit = n; if (S.autoLimit) { S.autoLimit = false; toast('Đã tắt tự động, dùng ' + n + ' km/h'); } saveS(); drawLimits(); render(); });
     g.appendChild(b);
   });
 }
+$('autoLimit').addEventListener('change', e => { S.autoLimit = e.target.checked; saveS(); drawLimits(); render(); });
 drawLimits();
 $('limit').addEventListener('click', () => openSheet('limitSheet'));
 $('beepOn').checked = S.beep;
@@ -328,7 +342,7 @@ $('bStart').addEventListener('click', () => {
   toast('Đang tìm GPS…');
 });
 
-window.CD = { map, toast, openSheet, store, getLast: () => last && last.ll, follow: () => follow };
+window.CD = { map, toast, openSheet, store, S, saveS, beep, setAutoLimit, getLast: () => last && last.ll, getHeading: () => heading, getSpeed: () => speedKmh, follow: () => follow };
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
