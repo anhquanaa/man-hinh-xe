@@ -13,8 +13,6 @@ function dist(a, b) {
   return 2 * 6371000 * Math.asin(Math.sqrt(x));
 }
 const fmtDist = m => m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 0 : 1) + ' km' : (m >= 100 ? Math.round(m / 50) * 50 : Math.max(0, Math.round(m / 10) * 10)) + ' m';
-function fmtMin(s) { const m = Math.round(s / 60); return m < 60 ? m + ' phút' : Math.floor(m / 60) + ' giờ ' + (m % 60) + ' phút'; }
-function clockAt(s) { const d = new Date(Date.now() + s * 1000); return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0'); }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
 /* ---------- voice ---------- */
@@ -181,8 +179,6 @@ function update(ll, acc) {
   $('navArrow').innerHTML = arrowSvg(next.s);
   $('navDist').textContent = fmtDist(toNext);
   $('navText').textContent = next.text;
-  const secs = R.dur * (remain / R.total);
-  $('navRemain').textContent = `${fmtDist(remain)} · ${fmtMin(secs)} · đến ${clockAt(secs)}`;
 
   // voice prompts: ~500 m ahead and when close
   if (toNext < 600 && toNext > 250 && next.told < 1) { next.told = 1; say('Sau ' + fmtDist(toNext) + ', ' + next.text); }
