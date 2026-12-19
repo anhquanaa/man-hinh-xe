@@ -150,6 +150,7 @@ function onPos(p) {
   else if (follow) map.setView(ll, targetZoom(), { animate: true, duration: 0.8 });
   applyRotation();
   render();
+  dispatchEvent(new CustomEvent('cd:pos', { detail: { ll, kmh: speedKmh, acc, heading } }));
 }
 function onPosErr(e) {
   $('gps').className = 'bad'; $('gps').textContent = 'Mất GPS';
@@ -326,6 +327,8 @@ $('bStart').addEventListener('click', () => {
   $('start').classList.remove('open');
   toast('Đang tìm GPS…');
 });
+
+window.CD = { map, toast, openSheet, store, getLast: () => last && last.ll, follow: () => follow };
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }

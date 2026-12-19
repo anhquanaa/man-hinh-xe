@@ -47,10 +47,20 @@
   <section id="mapwrap">
     <div id="map"></div>
     <div id="mapbtns">
+      <button id="bSearch" aria-label="Tìm đường"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Tìm đường</span></button>
       <button id="bNorth" aria-label="Hướng bản đồ"><svg viewBox="0 0 24 24"><path d="M12 3l5 16-5-3-5 3z" class="fill"/></svg><span id="northTxt">Theo xe</span></button>
       <button id="bCenter" aria-label="Về vị trí xe" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" class="fill"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="7"/></svg></button>
       <button id="bZin" aria-label="Phóng to">+</button>
       <button id="bZout" aria-label="Thu nhỏ">−</button>
+    </div>
+    <div id="navTop" hidden>
+      <div id="navArrow"></div>
+      <div><b id="navDist"></b><span id="navText"></span></div>
+    </div>
+    <div id="navBottom" hidden>
+      <span id="navRemain"></span>
+      <a id="navG" href="#" target="_blank" rel="noopener">G.Maps</a>
+      <button id="navStop" aria-label="Kết thúc chỉ đường">Kết thúc</button>
     </div>
     <div id="cam" hidden>
       <video id="camv" playsinline muted autoplay></video>
@@ -105,6 +115,21 @@
   </div>
 </div>
 
+<div id="searchSheet" class="sheet">
+  <div class="card scroll-y">
+    <h2>Tìm đường</h2>
+    <form id="searchForm" class="row">
+      <input id="q" type="search" placeholder="Nhập địa chỉ, tên quán, địa điểm…" autocomplete="off" enterkeyhint="search">
+      <button type="submit">Tìm</button>
+    </form>
+    <div id="results"></div>
+    <h3>Địa điểm đã lưu</h3>
+    <div id="saved"></div>
+    <p class="note">Dữ liệu bản đồ và tìm đường từ OpenStreetMap. Muốn có giọng nói hướng dẫn, bấm "Google Maps" để mở app Google Maps.</p>
+    <button class="big ghost" data-close>Đóng</button>
+  </div>
+</div>
+
 <div id="menuSheet" class="sheet">
   <div class="card scroll-y">
     <h2>Cài đặt</h2>
@@ -138,5 +163,6 @@
 
 <script src="vendor/leaflet.js"></script>
 <script src="app.js"></script>
+<script src="nav.js"></script>
 </body>
 </html>
