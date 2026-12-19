@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Màn hình xe</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Màn hình xe">
+<meta name="theme-color" content="#111417">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<main id="app">
+  <section id="dash">
+    <div id="top">
+      <span id="clock">--:--</span>
+      <span id="gps" class="bad">GPS</span>
+    </div>
+
+    <div id="speedbox">
+      <div id="speed">--</div>
+      <div id="unit">km/h</div>
+      <button id="limit" class="limit" aria-label="Đổi giới hạn tốc độ"><span id="limitVal">80</span></button>
+    </div>
+
+    <div id="trip">
+      <div><b id="tDist">0.0</b><small>km</small></div>
+      <div><b id="tMax">0</b><small>max</small></div>
+      <div><b id="tAvg">0</b><small>TB</small></div>
+      <div><b id="tTime">0:00</b><small>giờ:phút</small></div>
+    </div>
+
+    <nav id="tools">
+      <button id="bCam" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      <button id="bRec" aria-label="Quay video" disabled><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" class="fill"/></svg></button>
+      <button id="bPhone" aria-label="Điện thoại"><svg viewBox="0 0 24 24"><path d="M6.6 3.5l2.6.4 1.2 4-2 1.5a12 12 0 0 0 6.2 6.2l1.5-2 4 1.2.4 2.6c.1 1-.7 2-1.7 2A17 17 0 0 1 3.5 5.2c0-1 1-1.8 2-1.7z"/></svg></button>
+      <button id="bMenu" aria-label="Cài đặt"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </nav>
+  </section>
+
+  <section id="mapwrap">
+    <div id="map"></div>
+    <div id="mapbtns">
+      <button id="bNorth" aria-label="Hướng bản đồ"><svg viewBox="0 0 24 24"><path d="M12 3l5 16-5-3-5 3z" class="fill"/></svg><span id="northTxt">Theo xe</span></button>
+      <button id="bCenter" aria-label="Về vị trí xe" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" class="fill"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="7"/></svg></button>
+      <button id="bZin" aria-label="Phóng to">+</button>
+      <button id="bZout" aria-label="Thu nhỏ">−</button>
+    </div>
+    <div id="cam" hidden>
+      <video id="camv" playsinline muted autoplay></video>
+      <span id="recDot" hidden>REC <i id="recTime">0:00</i></span>
+      <button id="bSwap" aria-label="Phóng to camera"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5"/></svg></button>
+    </div>
+  </section>
+</main>
+
+<div id="start" class="sheet open">
+  <div class="card">
+    <h1>Màn hình xe</h1>
+    <p>Bản đồ, tốc độ và camera cho iPhone gắn trên xe.</p>
+    <button id="bStart" class="big">Bắt đầu</button>
+    <p class="note">Bấm "Cho phép" khi máy hỏi quyền vị trí. Camera chỉ bật khi bạn bấm nút camera.</p>
+    <p class="note" id="installHint">Mẹo: trong Safari bấm nút Chia sẻ → "Thêm vào MH chính" để mở toàn màn hình như app.</p>
+  </div>
+</div>
+
+<div id="limitSheet" class="sheet">
+  <div class="card">
+    <h2>Giới hạn tốc độ</h2>
+    <p class="note">Vượt mức này, số tốc độ chuyển đỏ và máy kêu bíp.</p>
+    <div id="limitGrid" class="grid"></div>
+    <label class="row"><input type="checkbox" id="beepOn" checked> Kêu bíp khi quá tốc độ</label>
+    <button class="big ghost" data-close>Xong</button>
+  </div>
+</div>
+
+<div id="phoneSheet" class="sheet">
+  <div class="card scroll-y">
+    <h2>Nghe điện thoại của máy chính</h2>
+    <p>Web app không tự nghe máy được, nhưng iPhone có sẵn tính năng cho máy phụ đổ chuông và nghe cuộc gọi của máy chính. Khi có cuộc gọi, màn hình cuộc gọi hiện đè lên app này, bạn bấm nghe như bình thường. Nghe xong, app vẫn chạy tiếp.</p>
+    <h3>Cài một lần</h3>
+    <ol>
+      <li><b>Cả hai máy</b> đăng nhập <b>cùng một Apple ID</b> (Cài đặt → tên bạn), bật <b>FaceTime</b> bằng Apple ID đó.</li>
+      <li><b>Máy chính:</b> Cài đặt → Ứng dụng → Điện thoại → <b>Cuộc gọi trên thiết bị khác</b> → bật, rồi bật tên máy phụ trong danh sách.<br><small>(iOS cũ: Cài đặt → Điện thoại → Cuộc gọi trên thiết bị khác)</small></li>
+      <li><b>Máy phụ:</b> Cài đặt → FaceTime → bật <b>Cuộc gọi từ iPhone</b>.</li>
+      <li><b>Trên xe, hai máy phải chung mạng Wi‑Fi:</b> máy chính bật <b>Điểm truy cập cá nhân</b>, máy phụ kết nối Wi‑Fi vào điểm truy cập đó. Bản đồ cũng dùng mạng này để tải.</li>
+    </ol>
+    <h3>Âm thanh</h3>
+    <p>Kết nối máy phụ với loa xe qua Bluetooth (hoặc dây AUX) để nghe rõ hơn. Nếu máy chính cũng đang nối Bluetooth với loa xe thì cuộc gọi sẽ đi qua máy chính, không cần bước này.</p>
+    <h3>Gọi nhanh</h3>
+    <div id="favs" class="grid"></div>
+    <div class="row">
+      <input id="favName" placeholder="Tên" autocomplete="off">
+      <input id="favNum" placeholder="Số điện thoại" inputmode="tel" autocomplete="off">
+      <button id="favAdd">Thêm</button>
+    </div>
+    <p class="note">Bấm số để gọi từ máy phụ. Nếu đã bật tính năng trên, cuộc gọi đi bằng số của máy chính.</p>
+    <button class="big ghost" data-close>Đóng</button>
+  </div>
+</div>
+
+<div id="menuSheet" class="sheet">
+  <div class="card scroll-y">
+    <h2>Cài đặt</h2>
+    <label class="row"><input type="checkbox" id="optDark" checked> Bản đồ nền tối</label>
+    <label class="row"><input type="checkbox" id="optAutoZoom" checked> Tự thu phóng theo tốc độ</label>
+    <label class="row">Bù sai số đồng hồ (%) <input type="number" id="optCal" value="0" min="-10" max="10" step="1"></label>
+    <p class="note">Đồng hồ xe thường chỉ cao hơn tốc độ thật 3–7%. Để 0 là hiện tốc độ GPS thật.</p>
+    <label class="row">Quay video tối đa (phút) <input type="number" id="optRecMax" value="5" min="1" max="30" step="1"></label>
+    <p class="note">Video được giữ trong bộ nhớ nên đừng để quá dài. Hết giờ, app tự dừng và hỏi bạn lưu.</p>
+    <button id="bReset" class="big ghost">Đặt lại chuyến đi</button>
+    <h3>Để màn hình luôn sáng</h3>
+    <p class="note" id="wakeState">App đã yêu cầu giữ màn hình sáng. Chắc chắn nhất là vào Cài đặt → Màn hình & Độ sáng → Tự động khóa → <b>Không bao giờ</b> trên máy phụ.</p>
+    <button class="big ghost" data-close>Đóng</button>
+  </div>
+</div>
+
+<div id="saveSheet" class="sheet">
+  <div class="card">
+    <h2>Video đã quay</h2>
+    <video id="saveV" playsinline controls></video>
+    <p class="note">Bấm "Lưu" rồi chọn <b>Lưu video</b> để cất vào app Ảnh.</p>
+    <div class="row">
+      <button id="bSave" class="big">Lưu</button>
+      <button id="bDiscard" class="big ghost">Bỏ</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+<video id="keep" src="keepawake.mp4" playsinline muted loop hidden></video>
+
+<script src="vendor/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
