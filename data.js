@@ -284,7 +284,7 @@ function renderAlerts(here, heading, kmh) {
     t.append(b, l); c.append(ic, t); box.appendChild(c);
     if (p.kind === 'cam' && !told.has(p.id)) {
       told.add(p.id); beep();
-      say('Phía trước có camera tốc độ');
+      if (!CD.isNavigating?.() || d > 300) say('Phía trước có camera tốc độ');
     }
   });
 }
@@ -307,7 +307,7 @@ addEventListener('cd:pos', e => {
 [['optCamWarn', 'camWarn'], ['optSigns', 'signs']].forEach(([id, k]) => {
   $(id).checked = S[k]; $(id).addEventListener('change', e => { S[k] = e.target.checked; saveS(); });
 });
-['keyTomTom', 'keyMapillary'].forEach(k => {
+['keyTomTom', 'keyMapillary', 'keyGoong'].forEach(k => {
   $(k).value = S[k] || '';
   $(k).addEventListener('change', e => {
     S[k] = e.target.value.trim(); saveS();

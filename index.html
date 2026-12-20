@@ -27,7 +27,15 @@
 
   <section id="mapwrap">
     <div id="map"></div>
-    <div id="alerts"></div>
+    <div id="tl">
+      <div id="navTop" hidden>
+        <div id="navArrow"></div>
+        <div><b id="navDist"></b><span id="navText"></span></div>
+      </div>
+      <div id="alerts"></div>
+    </div>
+    <button id="bSearch" aria-label="Tìm đường"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+    <button id="navStop" hidden>Kết thúc</button>
   </section>
 </main>
 
@@ -53,8 +61,23 @@
     <p class="note">Không có key, app dùng OpenStreetMap miễn phí. Key chỉ lưu trên máy này.</p>
     <label class="keyrow">TomTom key <small>giới hạn tốc độ · developer.tomtom.com</small><input id="keyTomTom" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Dán key vào đây"></label>
     <label class="keyrow">Mapillary token <small>biển báo · mapillary.com/developer</small><input id="keyMapillary" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="MLY|…"></label>
+    <label class="keyrow">Goong key <small>tìm địa chỉ Việt Nam tốt hơn · account.goong.io</small><input id="keyGoong" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Dán key vào đây"></label>
     <p class="note" id="dataState"></p>
     <button class="big ghost" data-close>Xong</button>
+  </div>
+</div>
+
+<div id="searchSheet" class="sheet">
+  <div class="card scroll-y">
+    <h2>Tìm đường</h2>
+    <form id="searchForm" class="row">
+      <input id="q" type="search" placeholder="Nhập địa chỉ, tên quán, địa điểm…" autocomplete="off" enterkeyhint="search">
+      <button type="submit">Tìm</button>
+    </form>
+    <div id="results"></div>
+    <h3>Địa điểm đã lưu</h3>
+    <div id="saved"></div>
+    <button class="big ghost" data-close>Đóng</button>
   </div>
 </div>
 
@@ -63,6 +86,7 @@
 
 <script src="vendor/leaflet.js"></script>
 <script src="app.js"></script>
+<script src="nav.js"></script>
 <script src="data.js"></script>
 </body>
 </html>

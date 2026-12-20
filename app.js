@@ -7,7 +7,7 @@ const store = {
 };
 
 /* ---------- settings ---------- */
-const S = Object.assign({ limit: 80, beep: true, autoLimit: true, camWarn: true, signs: true, keyTomTom: '', keyMapillary: '' }, store.get('settings', {}));
+const S = Object.assign({ limit: 80, beep: true, autoLimit: true, camWarn: true, signs: true, keyTomTom: '', keyMapillary: '', keyGoong: '' }, store.get('settings', {}));
 const saveS = () => store.set('settings', S);
 
 /* ---------- toast & sheets ---------- */
@@ -30,9 +30,11 @@ const car = L.marker(map.getCenter(), { interactive: false, keyboard: false, ico
 const mapEl = $('map'), wrap = $('mapwrap');
 let shownRot = 0;
 function layoutMap() {
-  // the map is a square as large as the diagonal so it still fills the screen when rotated
-  const size = Math.ceil(Math.hypot(wrap.clientWidth, wrap.clientHeight));
-  Object.assign(mapEl.style, { width: size + 'px', height: size + 'px', marginLeft: -size / 2 + 'px', marginTop: -size / 2 + 'px' });
+  // The car sits below the middle of the screen so more road ahead is visible.
+  // The map is a square big enough to cover the screen at any rotation around that point.
+  const w = wrap.clientWidth, h = wrap.clientHeight, shift = Math.round(h * 0.2);
+  const size = 2 * Math.ceil(Math.hypot(w / 2, h / 2 + shift));
+  Object.assign(mapEl.style, { width: size + 'px', height: size + 'px', marginLeft: -size / 2 + 'px', marginTop: (-size / 2 + shift) + 'px' });
   map.invalidateSize(false);
 }
 function applyRotation() {
