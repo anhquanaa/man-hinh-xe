@@ -7,6 +7,15 @@ const $ = id => document.getElementById(id);
 const CD = window.CD;
 const { toast, store, S, saveS, beep, setAutoLimit, getLast, getHeading, getSpeed } = CD;
 
+function say(text) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'vi-VN';
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('vi')); if (v) u.voice = v;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch {}
+}
+
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 
 /* ---------- geometry ---------- */
@@ -275,7 +284,7 @@ function renderAlerts(here, heading, kmh) {
     t.append(b, l); c.append(ic, t); box.appendChild(c);
     if (p.kind === 'cam' && !told.has(p.id)) {
       told.add(p.id); beep();
-      if (!CD.isNavigating?.() || d > 300) CD.say?.('Phía trước có camera tốc độ');
+      say('Phía trước có camera tốc độ');
     }
   });
 }
@@ -298,7 +307,7 @@ addEventListener('cd:pos', e => {
 [['optCamWarn', 'camWarn'], ['optSigns', 'signs']].forEach(([id, k]) => {
   $(id).checked = S[k]; $(id).addEventListener('change', e => { S[k] = e.target.checked; saveS(); });
 });
-['keyTomTom', 'keyMapillary', 'keyGoong'].forEach(k => {
+['keyTomTom', 'keyMapillary'].forEach(k => {
   $(k).value = S[k] || '';
   $(k).addEventListener('change', e => {
     S[k] = e.target.value.trim(); saveS();

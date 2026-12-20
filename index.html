@@ -18,155 +18,43 @@
 
 <main id="app">
   <section id="dash">
-    <div id="top">
-      <span id="clock">--:--</span>
-      <span id="gps" class="bad">GPS</span>
-    </div>
-
     <div id="speedbox">
       <div id="speed">--</div>
       <div id="unit">km/h</div>
-      <button id="limit" class="limit" aria-label="Đổi giới hạn tốc độ"><span id="limitVal">80</span></button>
     </div>
-
-    <div id="trip">
-      <div><b id="tDist">0.0</b><small>km</small></div>
-      <div><b id="tMax">0</b><small>max</small></div>
-      <div><b id="tAvg">0</b><small>TB</small></div>
-      <div><b id="tTime">0:00</b><small>giờ:phút</small></div>
-    </div>
-
-    <nav id="tools">
-      <button id="bCam" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-      <button id="bRec" aria-label="Quay video" disabled><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" class="fill"/></svg></button>
-      <button id="bPhone" aria-label="Điện thoại"><svg viewBox="0 0 24 24"><path d="M6.6 3.5l2.6.4 1.2 4-2 1.5a12 12 0 0 0 6.2 6.2l1.5-2 4 1.2.4 2.6c.1 1-.7 2-1.7 2A17 17 0 0 1 3.5 5.2c0-1 1-1.8 2-1.7z"/></svg></button>
-      <button id="bMenu" aria-label="Cài đặt"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    </nav>
+    <button id="limit" aria-label="Tốc độ giới hạn, chạm để cài đặt"><span id="limitVal">80</span></button>
   </section>
 
   <section id="mapwrap">
     <div id="map"></div>
-    <div id="mapbtns">
-      <button id="bSearch" aria-label="Tìm đường"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Tìm đường</span></button>
-      <button id="bNorth" aria-label="Hướng bản đồ"><svg viewBox="0 0 24 24"><path d="M12 3l5 16-5-3-5 3z" class="fill"/></svg><span id="northTxt">Theo xe</span></button>
-      <button id="bCenter" aria-label="Về vị trí xe" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" class="fill"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="7"/></svg></button>
-      <button id="bZin" aria-label="Phóng to">+</button>
-      <button id="bZout" aria-label="Thu nhỏ">−</button>
-    </div>
-    <div id="tl">
-      <div id="navTop" hidden>
-        <div id="navArrow"></div>
-        <div><b id="navDist"></b><span id="navText"></span></div>
-      </div>
-      <div id="alerts"></div>
-    </div>
-    <div id="navBottom" hidden>
-      <a id="navG" href="#" target="_blank" rel="noopener">G.Maps</a>
-      <button id="navStop" aria-label="Kết thúc chỉ đường">Kết thúc</button>
-    </div>
-    <div id="cam" hidden>
-      <video id="camv" playsinline muted autoplay></video>
-      <span id="recDot" hidden>REC <i id="recTime">0:00</i></span>
-      <button id="bSwap" aria-label="Phóng to camera"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5"/></svg></button>
-    </div>
+    <div id="alerts"></div>
   </section>
 </main>
 
 <div id="start" class="sheet open">
   <div class="card">
     <h1>Màn hình xe</h1>
-    <p>Bản đồ, tốc độ và camera cho iPhone gắn trên xe.</p>
     <button id="bStart" class="big">Bắt đầu</button>
-    <p class="note">Bấm "Cho phép" khi máy hỏi quyền vị trí. Camera chỉ bật khi bạn bấm nút camera.</p>
-    <p class="note" id="installHint">Mẹo: trong Safari bấm nút Chia sẻ → "Thêm vào MH chính" để mở toàn màn hình như app.</p>
+    <p class="note">Bấm "Cho phép" khi máy hỏi quyền vị trí. Chạm vào biển giới hạn tốc độ để cài đặt.</p>
   </div>
 </div>
 
 <div id="limitSheet" class="sheet">
-  <div class="card">
-    <h2>Giới hạn tốc độ</h2>
+  <div class="card scroll-y">
+    <h2>Tốc độ giới hạn</h2>
     <label class="row"><input type="checkbox" id="autoLimit" checked> Tự động theo con đường đang chạy</label>
     <p class="note" id="limitSrc"></p>
-    <p class="note">Chọn một mức bên dưới để tự đặt (sẽ tắt chế độ tự động). Vượt mức, số tốc độ chuyển đỏ và máy kêu bíp. Số có dấu ≈ là ước tính theo loại đường, hãy luôn ưu tiên biển báo thật.</p>
+    <p class="note">Chọn một mức để tự đặt (tắt chế độ tự động). Số có dấu ≈ là ước tính theo loại đường; luôn ưu tiên biển báo thật.</p>
     <div id="limitGrid" class="grid"></div>
     <label class="row"><input type="checkbox" id="beepOn" checked> Kêu bíp khi quá tốc độ</label>
-    <button class="big ghost" data-close>Xong</button>
-  </div>
-</div>
-
-<div id="phoneSheet" class="sheet">
-  <div class="card scroll-y">
-    <h2>Nghe điện thoại của máy chính</h2>
-    <p>Web app không tự nghe máy được, nhưng iPhone có sẵn tính năng cho máy phụ đổ chuông và nghe cuộc gọi của máy chính. Khi có cuộc gọi, màn hình cuộc gọi hiện đè lên app này, bạn bấm nghe như bình thường. Nghe xong, app vẫn chạy tiếp.</p>
-    <h3>Cài một lần</h3>
-    <ol>
-      <li><b>Cả hai máy</b> đăng nhập <b>cùng một Apple ID</b> (Cài đặt → tên bạn), bật <b>FaceTime</b> bằng Apple ID đó.</li>
-      <li><b>Máy chính:</b> Cài đặt → Ứng dụng → Điện thoại → <b>Cuộc gọi trên thiết bị khác</b> → bật, rồi bật tên máy phụ trong danh sách.<br><small>(iOS cũ: Cài đặt → Điện thoại → Cuộc gọi trên thiết bị khác)</small></li>
-      <li><b>Máy phụ:</b> Cài đặt → FaceTime → bật <b>Cuộc gọi từ iPhone</b>.</li>
-      <li><b>Trên xe, hai máy phải chung mạng Wi‑Fi:</b> máy chính bật <b>Điểm truy cập cá nhân</b>, máy phụ kết nối Wi‑Fi vào điểm truy cập đó. Bản đồ cũng dùng mạng này để tải.</li>
-    </ol>
-    <h3>Âm thanh</h3>
-    <p>Kết nối máy phụ với loa xe qua Bluetooth (hoặc dây AUX) để nghe rõ hơn. Nếu máy chính cũng đang nối Bluetooth với loa xe thì cuộc gọi sẽ đi qua máy chính, không cần bước này.</p>
-    <h3>Gọi nhanh</h3>
-    <div id="favs" class="grid"></div>
-    <div class="row">
-      <input id="favName" placeholder="Tên" autocomplete="off">
-      <input id="favNum" placeholder="Số điện thoại" inputmode="tel" autocomplete="off">
-      <button id="favAdd">Thêm</button>
-    </div>
-    <p class="note">Bấm số để gọi từ máy phụ. Nếu đã bật tính năng trên, cuộc gọi đi bằng số của máy chính.</p>
-    <button class="big ghost" data-close>Đóng</button>
-  </div>
-</div>
-
-<div id="searchSheet" class="sheet">
-  <div class="card scroll-y">
-    <h2>Tìm đường</h2>
-    <form id="searchForm" class="row">
-      <input id="q" type="search" placeholder="Nhập địa chỉ, tên quán, địa điểm…" autocomplete="off" enterkeyhint="search">
-      <button type="submit">Tìm</button>
-    </form>
-    <div id="results"></div>
-    <h3>Địa điểm đã lưu</h3>
-    <div id="saved"></div>
-    <p class="note">Dữ liệu bản đồ và tìm đường từ OpenStreetMap. Muốn có giọng nói hướng dẫn, bấm "Google Maps" để mở app Google Maps.</p>
-    <button class="big ghost" data-close>Đóng</button>
-  </div>
-</div>
-
-<div id="menuSheet" class="sheet">
-  <div class="card scroll-y">
-    <h2>Cài đặt</h2>
-    <label class="row"><input type="checkbox" id="optDark" checked> Bản đồ nền tối</label>
-    <label class="row"><input type="checkbox" id="optAutoZoom" checked> Tự thu phóng theo tốc độ</label>
-    <label class="row">Bù sai số đồng hồ (%) <input type="number" id="optCal" value="0" min="-10" max="10" step="1"></label>
-    <p class="note">Đồng hồ xe thường chỉ cao hơn tốc độ thật 3–7%. Để 0 là hiện tốc độ GPS thật.</p>
-    <label class="row">Quay video tối đa (phút) <input type="number" id="optRecMax" value="5" min="1" max="30" step="1"></label>
-    <p class="note">Video được giữ trong bộ nhớ nên đừng để quá dài. Hết giờ, app tự dừng và hỏi bạn lưu.</p>
-    <button id="bReset" class="big ghost">Đặt lại chuyến đi</button>
-    <h3>Dữ liệu đường</h3>
     <label class="row"><input type="checkbox" id="optCamWarn" checked> Báo trước camera tốc độ</label>
     <label class="row"><input type="checkbox" id="optSigns" checked> Hiện biển báo phía trước</label>
-    <p class="note">Miễn phí từ OpenStreetMap, không cần đăng ký. Dữ liệu ở Việt Nam còn thiếu; điền key bên dưới (không bắt buộc) để có thêm dữ liệu. Key chỉ lưu trên máy này, không nằm trong code công khai.</p>
-    <label class="keyrow">TomTom key <small>giới hạn tốc độ đầy đủ hơn · developer.tomtom.com</small><input id="keyTomTom" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Dán key vào đây"></label>
-    <label class="keyrow">Mapillary token <small>biển báo nhận diện từ ảnh đường phố · mapillary.com/developer</small><input id="keyMapillary" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="MLY|…"></label>
-    <label class="keyrow">Goong key <small>tìm địa chỉ Việt Nam tốt hơn · account.goong.io</small><input id="keyGoong" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Dán key vào đây"></label>
+    <h3>Key dữ liệu (không bắt buộc)</h3>
+    <p class="note">Không có key, app dùng OpenStreetMap miễn phí. Key chỉ lưu trên máy này.</p>
+    <label class="keyrow">TomTom key <small>giới hạn tốc độ · developer.tomtom.com</small><input id="keyTomTom" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Dán key vào đây"></label>
+    <label class="keyrow">Mapillary token <small>biển báo · mapillary.com/developer</small><input id="keyMapillary" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="MLY|…"></label>
     <p class="note" id="dataState"></p>
-    <h3>Để màn hình luôn sáng</h3>
-    <p class="note" id="wakeState">App đã yêu cầu giữ màn hình sáng. Chắc chắn nhất là vào Cài đặt → Màn hình & Độ sáng → Tự động khóa → <b>Không bao giờ</b> trên máy phụ.</p>
-    <button class="big ghost" data-close>Đóng</button>
-  </div>
-</div>
-
-<div id="saveSheet" class="sheet">
-  <div class="card">
-    <h2>Video đã quay</h2>
-    <video id="saveV" playsinline controls></video>
-    <p class="note">Bấm "Lưu" rồi chọn <b>Lưu video</b> để cất vào app Ảnh.</p>
-    <div class="row">
-      <button id="bSave" class="big">Lưu</button>
-      <button id="bDiscard" class="big ghost">Bỏ</button>
-    </div>
+    <button class="big ghost" data-close>Xong</button>
   </div>
 </div>
 
@@ -175,7 +63,6 @@
 
 <script src="vendor/leaflet.js"></script>
 <script src="app.js"></script>
-<script src="nav.js"></script>
 <script src="data.js"></script>
 </body>
 </html>
